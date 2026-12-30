@@ -21,7 +21,7 @@ public class MultipleStringLog extends GenericLog {
     }
 
     @Override
-    protected String buildMessage() {
+    protected String message() {
         return String.join(System.lineSeparator(), messages);
     }
 }

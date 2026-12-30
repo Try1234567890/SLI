@@ -1,19 +1,23 @@
 package com.github.sjl.loggers;
 
-import com.github.sjl.configuration.Configuration;
+import com.github.utilities.identifier.Identifier;
+import com.github.utilities.options.IOption;
 import com.github.utilities.options.Option;
+import com.github.utilities.options.Options;
 import com.github.utilities.options.StringOption;
 import com.github.utilities.preconditions.Preconditions;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.util.Collections;
+import java.util.Map;
 
-public class LoggerConfiguration implements Configuration {
+public class LoggerConfiguration implements Options {
     private static final DateTimeFormatter DEFAULT_DATETIME_FORMAT = new DateTimeFormatterBuilder()
             .appendLiteral("HH:mm:ss.SSS")
             .toFormatter();
     private final StringOption LOG_PATTERN = new StringOption(
-            "{{level_color}}[{{datetime}}] [{{level_prefix}} - {{logger_name}}/{{thread_name}}] {{message}}"
+            "[level_color][[datetime]] [[level_prefix] - [logger_name]/#[thread_name]] [message]"
     );
     private final StringOption OPEN_PLACEHOLDER_DELIMITER = new StringOption("{{");
     private final StringOption CLOSE_PLACEHOLDER_DELIMITER = new StringOption("}}");
@@ -63,7 +67,11 @@ public class LoggerConfiguration implements Configuration {
     }
 
     @Override
-    public Configuration getDefault() {
-        return new LoggerConfiguration();
+    public Map<Identifier, IOption<?>> options() {
+        try {
+            return Options.retrieve("logger", this, String::toLowerCase);
+        } catch (Exception _) {
+            return Collections.emptyMap();
+        }
     }
 }

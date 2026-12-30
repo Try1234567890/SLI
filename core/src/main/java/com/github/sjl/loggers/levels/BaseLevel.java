@@ -12,7 +12,7 @@ public class BaseLevel implements Level {
         this.color = color;
         this.prefix = Preconditions.notNullWithDefault(prefix, "");
         this.weight = weight;
-        Levels.getInstance().newValue(getClass(), this);
+        Levels.getInstance().register(getClass(), this);
     }
 
     public Color getColor() {

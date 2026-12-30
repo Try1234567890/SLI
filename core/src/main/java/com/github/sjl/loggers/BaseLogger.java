@@ -1,6 +1,7 @@
 package com.github.sjl.loggers;
 
 import com.github.sjl.handlers.LoggerWriter;
+import com.github.sjl.handlers.stream.ConsoleWriter;
 import com.github.sjl.loggers.levels.Level;
 import com.github.sjl.loggers.levels.Levels;
 import com.github.sjl.loggers.levels.LoggerLevel;
@@ -8,17 +9,18 @@ import com.github.sjl.loggers.log.GenericLog;
 import com.github.sjl.loggers.log.MultipleStringLog;
 import com.github.sjl.loggers.log.StringLog;
 import com.github.utilities.ExceptionsUtils;
+import com.github.utilities.options.Optionable;
 import com.github.utilities.preconditions.Preconditions;
 
 import java.util.*;
 
 public class BaseLogger implements Logger {
     private final Map<Level, LoggerLevel> knownLevels = new HashMap<>(Map.of(
+            Levels.DEBUG, new LoggerLevel(this, Levels.DEBUG),
             Levels.INFO, new LoggerLevel(this, Levels.INFO),
             Levels.WARN, new LoggerLevel(this, Levels.WARN),
             Levels.ERROR, new LoggerLevel(this, Levels.ERROR),
-            Levels.FATAL, new LoggerLevel(this, Levels.FATAL),
-            Levels.DEBUG, new LoggerLevel(this, Levels.DEBUG)
+            Levels.FATAL, new LoggerLevel(this, Levels.FATAL)
     ));
     private final String name;
     private final Set<LoggerWriter> handlers;
@@ -27,11 +29,14 @@ public class BaseLogger implements Logger {
 
     public BaseLogger(String name, Set<LoggerWriter> handlers) {
         this.name = Preconditions.notEmptyArgument(name, "name");
-        this.handlers = Preconditions.notNullWithDefault(handlers, HashSet::new);
-        this.enabledLevels = new HashSet<>(knownLevels.values());
+        this.handlers = new HashSet<>(Preconditions.notNullWithDefault(handlers, () -> Set.of(ConsoleWriter.get())));
+        this.enabledLevels = new HashSet<>(Set.of(knownLevels.get(Levels.WARN), knownLevels.get(Levels.ERROR), knownLevels.get(Levels.FATAL)));
         this.configuration = new LoggerConfiguration();
     }
 
+    public BaseLogger(String name) {
+        this(name, null);
+    }
 
     @Override
     public String getName() {
@@ -40,7 +45,7 @@ public class BaseLogger implements Logger {
 
     @Override
     public Set<LoggerWriter> getHandlers() {
-        return handlers;
+        return Set.copyOf(handlers);
     }
 
     @Override
@@ -90,16 +95,6 @@ public class BaseLogger implements Logger {
         LoggerLevel newLevel = new LoggerLevel(this, level);
         this.knownLevels.put(level, newLevel);
         return newLevel;
-    }
-
-    @Override
-    public LoggerConfiguration getConfiguration() {
-        return configuration;
-    }
-
-    @Override
-    public void setConfiguration(LoggerConfiguration newConfiguration) {
-        this.configuration = Preconditions.notNullWithDefault(newConfiguration, LoggerConfiguration::new);
     }
 
     @Override
@@ -387,5 +382,16 @@ public class BaseLogger implements Logger {
     @Override
     public LoggerLevel atDebug() {
         return getAndSaveIfNotKnown(Levels.DEBUG);
+    }
+
+    @Override
+    public LoggerConfiguration getOptions() {
+        return configuration;
+    }
+
+    @Override
+    public Optionable<LoggerConfiguration> withOptions(LoggerConfiguration loggerConfiguration) {
+        this.configuration = loggerConfiguration;
+        return this;
     }
 }

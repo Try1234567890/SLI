@@ -11,7 +11,7 @@ public class StringLog extends GenericLog {
     }
 
     @Override
-    protected String buildMessage() {
+    protected String message() {
         return message;
     }
 }

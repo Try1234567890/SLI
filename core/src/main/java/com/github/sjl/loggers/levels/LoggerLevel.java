@@ -11,12 +11,10 @@ import java.util.Collection;
 public class LoggerLevel implements Level, Levellable, Logs {
     private final Logger logger;
     private final Level level;
-    private boolean enabled;
 
     public LoggerLevel(Logger logger, Level level) {
         this.logger = Preconditions.notNullArgument(logger, "logger");
         this.level = Preconditions.notNullArgument(level, "level");
-        this.enabled = logger.isEnabled(level);
     }
 
     public Logger getLogger() {
@@ -24,24 +22,7 @@ public class LoggerLevel implements Level, Levellable, Logs {
     }
 
     public boolean isEnabled() {
-        return enabled && logger.isEnabled(level);
-    }
-
-    public boolean isStrictlyEnabled() {
-        return enabled;
-    }
-
-    public LoggerLevel strictlyEnable() {
-        return setStrictlyEnabled(true);
-    }
-
-    public LoggerLevel strictlyDisable() {
-        return setStrictlyEnabled(false);
-    }
-
-    public LoggerLevel setStrictlyEnabled(boolean enabled) {
-        this.enabled = enabled;
-        return this;
+        return logger.isEnabled(level);
     }
 
     @Override
