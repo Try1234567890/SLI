@@ -4,7 +4,7 @@ public class ConsoleWriter extends StreamWriter {
 
     private ConsoleWriter() {
         super(System.out);
-        getConfiguration().notFlushEveryWrite();
+        getOptions().notFlushEveryWrite();
     }
 
     private static final class Holder {

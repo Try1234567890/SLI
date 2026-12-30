@@ -1,20 +1,25 @@
 package com.github.sjl.handlers.stream;
 
-import com.github.sjl.configuration.Configurable;
-import com.github.sjl.configuration.Configuration;
 import com.github.sjl.handlers.LoggerWriter;
 import com.github.sjl.handlers.LoggerWritingException;
 import com.github.sjl.loggers.log.GenericLog;
+import com.github.utilities.identifier.Identifier;
 import com.github.utilities.options.BooleanOption;
+import com.github.utilities.options.IOption;
+import com.github.utilities.options.Optionable;
+import com.github.utilities.options.Options;
+import com.github.utilities.preconditions.Preconditions;
 
 import java.io.OutputStream;
+import java.util.Collections;
+import java.util.Map;
 
-public class StreamWriter implements LoggerWriter, Configurable<StreamWriter.StreamWriterConfiguration> {
+public class StreamWriter implements LoggerWriter, Optionable<StreamWriter.StreamWriterConfiguration> {
     private final OutputStream stream;
     private StreamWriterConfiguration configuration;
 
     public StreamWriter(OutputStream stream) {
-        this.stream = stream;
+        this.stream = Preconditions.notNullArgument(stream, "stream");
         this.configuration = new StreamWriterConfiguration();
     }
 
@@ -23,13 +28,14 @@ public class StreamWriter implements LoggerWriter, Configurable<StreamWriter.Str
     }
 
     @Override
-    public StreamWriterConfiguration getConfiguration() {
+    public StreamWriterConfiguration getOptions() {
         return configuration;
     }
 
     @Override
-    public void setConfiguration(StreamWriterConfiguration newConfiguration) {
-        this.configuration = newConfiguration;
+    public Optionable<StreamWriterConfiguration> withOptions(StreamWriterConfiguration streamWriterConfiguration) {
+        this.configuration = streamWriterConfiguration;
+        return this;
     }
 
     @Override
@@ -50,7 +56,7 @@ public class StreamWriter implements LoggerWriter, Configurable<StreamWriter.Str
         }
     }
 
-    public static class StreamWriterConfiguration implements Configuration {
+    public static class StreamWriterConfiguration implements Options {
         private final BooleanOption FLUSH_EVERY_WRITE = new BooleanOption(true);
 
         public boolean isFlushEveryWrite() {
@@ -73,8 +79,12 @@ public class StreamWriter implements LoggerWriter, Configurable<StreamWriter.Str
         }
 
         @Override
-        public Configuration getDefault() {
-            return new StreamWriterConfiguration();
+        public Map<Identifier, IOption<?>> options() {
+            try {
+                return Options.retrieve("stream_writer", this, String::toLowerCase);
+            } catch (Exception _) {
+                return Collections.emptyMap();
+            }
         }
     }
 
